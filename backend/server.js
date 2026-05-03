@@ -5,6 +5,8 @@ import authRoutes from './routes/authRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import statsRoutes from './routes/statsRoutes.js';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 const app = express();
 
@@ -26,10 +28,18 @@ app.use(cors({
 
 app.use(express.json({ limit: '10mb' }));
 
-// Routes
+// 1. Manually define __dirname for ES Modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// 2. Serve static assets (JS, CSS, etc.) from the 'dist' folder
+app.use(express.static(path.join(__dirname, 'dist')));
+
+// 3. Serve the index.html file
 app.get('/', (req, res) => {
-  res.json({ message: 'RankRise AI Backend API is running' });
+  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
+
 app.use('/api/auth', authRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/chat', chatRoutes);
